@@ -1,0 +1,172 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeCoach AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'analyzer/css/style.css' %}">
+</head>
+<body>
+
+  <div class="grain"></div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">RC</div>
+      <div class="logo-info">
+        <span class="logo-name">ResumeCoach</span>
+        <span class="logo-sub">AI-Powered · No API Key · 100% Local</span>
+      </div>
+    </div>
+    <div class="header-badge">Free &amp; Private</div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-eyebrow">AI Career Tools</div>
+      <h1>Your resume,<br><em>expertly analyzed.</em></h1>
+      <p class="hero-desc">
+        Paste your resume below. Our local AI engine scores structure,
+        language strength, skills density, and readability — instantly,
+        privately, no account needed.
+      </p>
+    </section>
+
+    <!-- Input -->
+    <section class="input-section">
+      <div class="input-card">
+        <div class="input-header">
+          <label for="resumeText">PASTE YOUR RESUME</label>
+          <span class="wc-badge" id="wcBadge">0 words</span>
+        </div>
+        <textarea id="resumeText" placeholder="Paste your full resume text here...
+
+Example:
+John Smith | john@email.com | linkedin.com/in/johnsmith
+
+SUMMARY
+Results-driven Software Engineer with 5+ years building scalable web applications...
+
+EXPERIENCE
+Senior Software Engineer — Acme Corp (2021–Present)
+• Led migration of monolithic app to microservices, reducing latency by 40%
+• Built CI/CD pipeline cutting deployment time from 2 hours to 8 minutes
+..."></textarea>
+
+        <div class="input-actions">
+          <div class="samples">
+            <span>Try a sample:</span>
+            <button class="chip" id="sampleGood">✦ Strong Resume</button>
+            <button class="chip" id="sampleWeak">✦ Weak Resume</button>
+          </div>
+          <button class="analyze-btn" id="analyzeBtn">
+            <span id="btnLabel">Analyze Resume</span>
+            <div class="spinner" id="spinner"></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="results" id="results" style="display:none">
+
+      <!-- Top row: Score + Grade + Stats -->
+      <div class="results-top">
+        <div class="score-card">
+          <div class="score-ring">
+            <svg viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="50"/>
+              <circle class="ring-prog" id="ringProg" cx="60" cy="60" r="50"
+                stroke-dasharray="314" stroke-dashoffset="314"/>
+            </svg>
+            <div class="score-inner">
+              <span class="score-num" id="scoreNum">—</span>
+              <span class="score-label">/ 100</span>
+            </div>
+          </div>
+          <div class="grade-badge" id="gradeBadge">—</div>
+          <div class="score-verdict" id="scoreVerdict">—</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-val" id="statWords">—</div>
+            <div class="stat-key">Words</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="statMetrics">—</div>
+            <div class="stat-key">Metrics</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="statVerbs">—</div>
+            <div class="stat-key">Action Verbs</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="statSections">—</div>
+            <div class="stat-key">Sections</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="statRead">—</div>
+            <div class="stat-key">Readability</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="statSentiment">—</div>
+            <div class="stat-key">Tone</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score Breakdown Bars -->
+      <div class="section-card">
+        <h3 class="section-title">Score Breakdown</h3>
+        <div class="breakdown-list" id="breakdownList"></div>
+      </div>
+
+      <!-- Suggestions -->
+      <div class="section-card">
+        <h3 class="section-title">Actionable Suggestions</h3>
+        <div class="suggestions-list" id="suggestionsList"></div>
+      </div>
+
+      <!-- Skills -->
+      <div class="two-col">
+        <div class="section-card">
+          <h3 class="section-title">Technical Skills Found</h3>
+          <div id="techSkillsOut"></div>
+        </div>
+        <div class="section-card">
+          <h3 class="section-title">Soft Skills &amp; Action Verbs</h3>
+          <div id="softOut"></div>
+        </div>
+      </div>
+
+      <!-- Weak words -->
+      <div class="section-card" id="weakSection" style="display:none">
+        <h3 class="section-title warn-title">⚠ Weak Phrases to Remove</h3>
+        <div class="tag-list" id="weakList"></div>
+      </div>
+
+      <div class="results-footer">
+        <button class="reset-btn" id="resetBtn">← Analyze Another Resume</button>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <div class="error-box" id="errorBox" style="display:none"></div>
+  </main>
+
+  <footer class="site-footer">
+    <span>ResumeCoach AI</span>
+    <span class="dot">·</span>
+    <span>Built with Django + TextBlob</span>
+    <span class="dot">·</span>
+    <span>No API key · No data sent anywhere</span>
+  </footer>
+
+  <script src="{% static 'analyzer/js/main.js' %}"></script>
+</body>
+</html>
